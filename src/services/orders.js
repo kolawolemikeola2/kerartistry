@@ -51,7 +51,12 @@ export async function createOrderAndOpenWhatsApp({ customer, items, subtotal }) 
     `State: ${customer.state}`, `Note: ${customer.note || 'None'}`,
     '', 'Please confirm availability, delivery fee and payment instructions. Thank you.'
   ].join('\n');
-  const number = (import.meta.env.VITE_WHATSAPP_NUMBER || '2348068121400').replace(/\D/g, '');
+  const { data: whatsappSetting } = await supabase
+    .from('store_settings')
+    .select('value')
+    .eq('key', 'whatsapp_number')
+    .maybeSingle();
+  const number = (whatsappSetting?.value || import.meta.env.VITE_WHATSAPP_NUMBER || '2348068121400').replace(/\D/g, '');
   window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
   return orderReference;
 }

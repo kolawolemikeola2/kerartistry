@@ -1,47 +1,62 @@
-# Keriartistry Hairs
-
-React + Vite storefront foundation for Keriartistry Hairs.
+# Keriartistry Hairs — React + Vite + Supabase
 
 ## Stack
 - React + Vite (JavaScript)
 - React Router
 - Zustand persisted cart
-- Supabase client and initial PostgreSQL schema
-- WhatsApp order handoff
+- Supabase Auth, PostgreSQL, Row Level Security and Storage
+- Netlify hosting
+- WhatsApp order handoff: +2348068121400
 
-## Run locally
-
+## Local development
 ```bash
 yarn install
 cp .env.example .env
-# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+# Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 yarn dev
 ```
 
-## Supabase setup
+## Supabase setup (required before admin CMS works)
 1. Create a new Supabase project.
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. Copy the Project URL and anon/publishable key into `.env`.
-4. Create the first admin account in Supabase Authentication.
-5. Add that user's UUID to `public.store_admins` using the SQL comment at the bottom of the schema.
+2. Open SQL Editor and run the complete `supabase/schema.sql` file.
+3. In Supabase Authentication settings, disable public user sign-ups. Admin access is invitation/provisioning only.
+4. In Authentication > Users, create/invite the single account `sales@keriartistry.com.ng`. Set a strong password and complete email verification.
+5. In SQL Editor, run:
+```sql
+insert into public.store_admins(user_id)
+select id from auth.users
+where lower(email) = 'sales@keriartistry.com.ng'
+on conflict (user_id) do nothing;
+```
+6. In Project Settings > API, copy the Project URL and anon/publishable key into `.env`.
+7. Restart the dev server.
 
-**Security note:** The initial schema deliberately does not allow direct anonymous reads or writes of customer orders. The storefront uses the narrowly scoped `create_store_order` RPC to create an order, while `track_customer_order` only returns the matching reference, status and date when both reference and phone number match. The admin area is a login foundation only; role checks and admin-only data policies must be completed before production use.
+The dashboard enforces the exact email in the UI and also checks server-side membership through `public.is_keriartistry_admin()`. Database RLS and Supabase Storage policies independently enforce admin privileges. Never expose the Supabase service-role key in the frontend or Netlify `VITE_` variables.
 
-## Current implementation status
-- Storefront homepage, collections, product listing and product details
-- Zustand cart persisted in browser storage
-- Checkout form and WhatsApp order message composition
-- Supabase client configuration
-- Initial database schema and customer order tracking RPC
-- Admin sign-in screen and dashboard shell
+## Admin
+Visit `/admin` and sign in using only `sales@keriartistry.com.ng`.
+The dashboard supports:
+- Product create/edit/delete, category, pricing, stock, publish/feature flags, tags and multiple product images
+- Supabase Storage uploads to the `store-media` bucket (8MB maximum per image)
+- Homepage hero headline, subtitle, hero image, story text and story image
+- Order status updates
+- Review approval/hiding
+- WhatsApp number, business email, delivery information and announcement text
 
-## Before production
-- Connect live Supabase project and test the order RPC end-to-end.
-- Implement secure admin role checks and admin-only RLS policies.
-- Replace temporary editorial image URLs with approved Keriartistry product photography.
-- Add inventory validation, image uploads, order management, review moderation, delivery fee rules, privacy/terms and SEO metadata.
-- Verify customer phone normalization and order tracking on real test orders.
+## Database tables
+- `categories`
+- `products`
+- `product_images`
+- `orders`
+- `reviews`
+- `store_admins`
+- `store_settings`
 
+The SQL also creates `store-media` Storage bucket, RLS policies, a narrow public order-creation RPC and a reference+phone order-tracking RPC.
 
-### JSX runtime
-Vite is configured with the automatic JSX runtime. React is also explicitly imported in JSX modules for compatibility with classic JSX transforms.
+## Important operational notes
+- The SQL seeds the three products supplied by the client and temporary sample images. Replace sample images with approved client photography in the admin.
+- Customers can browse active products and approved reviews. Only the authorized admin can manage products, images, orders, reviews and settings.
+- The WhatsApp checkout saves the order before opening WhatsApp. Delivery charges are confirmed by the sales team.
+- After changing Supabase settings or environment variables, redeploy/restart the app.
+- Before launch, test a real admin login, product create/edit, image upload, order placement, order status update and customer tracking using test data.
