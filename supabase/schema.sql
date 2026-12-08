@@ -38,6 +38,8 @@ create table if not exists public.reviews (
 create table if not exists public.store_settings (
  key text primary key, value text not null default '', updated_at timestamptz not null default now()
 );
+alter table public.store_settings add column if not exists created_at timestamptz not null default now();
+alter table public.store_settings add column if not exists updated_at timestamptz not null default now();
 
 create index if not exists orders_created_at_idx on public.orders(created_at desc);
 create index if not exists orders_status_idx on public.orders(status);
