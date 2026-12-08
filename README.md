@@ -16,6 +16,15 @@ cp .env.example .env
 yarn dev
 ```
 
+## Netlify environment variables
+
+Keep `.env` local and untracked. Use Netlify environment variables for deployed environments:
+
+- Build: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_WHATSAPP_NUMBER` are public storefront settings. Never put a private key in a `VITE_` variable.
+- Functions: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_SESSION_SECRET`, and `KERIARTISTRY_ADMIN_PASSWORD_HASH`.
+
+If `.env` was ever committed, treat its private values as exposed. Change the admin password and generate its replacement hash with `node scripts/hash-admin-password.mjs` in a private terminal. Replace the session secret with a fresh, cryptographically random value; this signs out existing admin sessions. Replace and revoke any exposed Supabase service-role credential. If replacing a legacy Supabase key pair, update `VITE_SUPABASE_ANON_KEY` along with the server-side key so the storefront keeps working. Removing `.env` from the current tree does not remove it from previous commits; coordinate any history cleanup with the repository owner.
+
 ## Supabase setup (required before admin CMS works)
 1. Create a new Supabase project.
 2. Open SQL Editor and run the complete `supabase/schema.sql` file.
