@@ -64,7 +64,7 @@ create policy "Public can view images for active products" on public.product_ima
 drop policy if exists "Public can view approved reviews" on public.reviews;
 create policy "Public can view approved reviews" on public.reviews for select to anon, authenticated using (is_approved = true);
 drop policy if exists "Public can read store settings" on public.store_settings;
-create policy "Public can read store settings" on public.store_settings for select to anon, authenticated using (key in ('hero_title','hero_subtitle','hero_eyebrow','hero_image_url','story_image_url','story_title','story_text','announcement_text','business_email','whatsapp_number','delivery_information'));
+create policy "Public can read store settings" on public.store_settings for select to anon, authenticated using (key in ('hero_title','hero_subtitle','hero_eyebrow','hero_image_url','story_image_url','story_slideshow_images','story_title','story_text','owner_corner_enabled','owner_corner_title','owner_name','owner_bio','owner_signature','owner_image_url','announcement_text','business_email','whatsapp_number','delivery_information'));
 
 -- Admin writes are performed only by authenticated Netlify Functions using the server-only service-role key.
 

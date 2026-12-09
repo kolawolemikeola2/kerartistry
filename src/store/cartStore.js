@@ -6,7 +6,7 @@ export const useCartStore = create(persist((set, get) => ({
   addItem: (product, quantity = 1) => set((state) => {
     const found = state.items.find((item) => item.id === product.id);
     return { items: found
-      ? state.items.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item)
+      ? state.items.map((item) => item.id === product.id ? { ...item, ...product, quantity: item.quantity + quantity } : item)
       : [...state.items, { ...product, quantity }] };
   }),
   updateQuantity: (id, quantity) => set((state) => ({ items: quantity < 1 ? state.items.filter((item) => item.id !== id) : state.items.map((item) => item.id === id ? { ...item, quantity } : item) })),

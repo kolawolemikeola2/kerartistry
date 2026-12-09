@@ -9,7 +9,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const count = useCartStore((s) => s.getCount());
   const { settings } = useStorefrontData();
-  const nav = <><NavLink to="/shop" onClick={() => setOpen(false)}>Shop all</NavLink><a href="/#collections" onClick={() => setOpen(false)}>Collections</a><a href="/#story" onClick={() => setOpen(false)}>Our story</a><a href="/#contact" onClick={() => setOpen(false)}>Contact</a></>;
+  const nav = <><NavLink to="/shop" onClick={() => setOpen(false)}>Shop all</NavLink><a href="/#collections" onClick={() => setOpen(false)}>Collections</a><a href="/#story" onClick={() => setOpen(false)}>Our story</a><a href="/#owners-corner" onClick={() => setOpen(false)}>Owner’s corner</a><a href="/#contact" onClick={() => setOpen(false)}>Contact</a></>;
   return <header className="site-header">
     <div className="announcement">{settings.announcement_text || "COMPLIMENTARY STYLE ADVICE · DELIVERY ACROSS NIGERIA"}</div>
     <div className="header-main wrap">
